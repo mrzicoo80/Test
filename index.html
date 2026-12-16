@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Product Knowledge Questionnaire</title>
+<style>
+:root{--ink:#14213d;--mute:#5b6577;--line:#dfe4ec;--bg:#f4f6fa;--card:#fff;--brand:#0b6b57;--brand2:#0e8a70;--bad:#c0392b;--gold:#b8860b}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:640px;margin:0 auto;padding:16px 16px 80px}
+header.top{background:var(--brand);color:#fff;padding:14px 16px;position:sticky;top:0;z-index:5}
+header.top .in{max-width:640px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px}
+header.top b{font-size:15px;letter-spacing:.2px}
+#timer{font-variant-numeric:tabular-nums;font-weight:700;background:rgba(255,255,255,.16);padding:4px 10px;border-radius:999px;display:none}
+#timer.low{background:var(--bad)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;margin-top:16px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:18px;margin:0 0 10px}
+p{margin:8px 0;color:var(--mute)}
+label{display:block;font-weight:600;margin:14px 0 6px;font-size:14px}
+input{width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:10px;font-size:16px;background:#fff}
+input:focus{outline:2px solid var(--brand2);border-color:var(--brand2)}
+button{font:inherit;cursor:pointer}
+.btn{display:block;width:100%;margin-top:18px;padding:14px;border:0;border-radius:10px;background:var(--brand);color:#fff;font-weight:700;font-size:16px}
+.btn:disabled{opacity:.55}
+.btn.ghost{background:#fff;color:var(--brand);border:1px solid var(--brand)}
+.err{color:var(--bad);font-weight:600;margin-top:12px;min-height:20px}
+ul.rules{padding-left:20px;color:var(--mute)}ul.rules li{margin:6px 0}
+.bar{height:6px;background:var(--line);border-radius:6px;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--brand2);width:0;transition:width .2s}
+.meta{display:flex;justify-content:space-between;color:var(--mute);font-size:13px;margin-top:4px}
+.chip{display:inline-block;font-size:12px;font-weight:700;background:#e6f3ef;color:var(--brand);padding:3px 10px;border-radius:999px;margin-bottom:10px}
+.q{font-size:19px;font-weight:600;margin:4px 0 14px;overflow-wrap:anywhere}
+.opt{display:block;width:100%;text-align:left;padding:14px;margin:8px 0;border:2px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);font-size:16px;overflow-wrap:anywhere}
+.opt.sel{border-color:var(--brand2);background:#e9f6f2;font-weight:600}
+.nav{display:flex;gap:10px}.nav .btn{margin-top:14px}
+.dots{display:flex;flex-wrap:wrap;gap:5px;margin-top:14px}
+.dots button{width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:#fff;font-size:12px;color:var(--mute)}
+.dots button.ans{background:#cfeee5;border-color:#9fd8c8;color:var(--brand)}
+.dots button.cur{outline:2px solid var(--ink)}
+.score{font-size:54px;font-weight:800;color:var(--brand);margin:6px 0}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}
+th{color:var(--mute);font-weight:600;font-size:12px;text-transform:uppercase}
+tr.me td{background:#fff7d6;font-weight:700}
+.rk{width:36px;font-weight:700}
+.cat{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:14px;margin:8px 0}
+.cat .bar{grid-column:1/3;margin:0}
+.foot{text-align:center;color:var(--mute);font-size:12px;margin-top:26px}
+.hide{display:none}
+.rev{border-left:4px solid var(--bad);padding:6px 10px;margin:10px 0;background:#fff6f5;border-radius:6px;font-size:14px}
+.rev b{display:block}
+</style>
+</head>
+<body>
+<header class="top"><div class="in"><b id="hdr">Product Knowledge Questionnaire</b><span id="timer">30:00</span></div></header>
+<div class="wrap">
+  <section id="s-login" class="card">
+    <h1>Welcome</h1>
+    <p>Sign in with the username and password you were given.</p>
+    <label for="u">Username</label>
+    <input id="u" autocomplete="username" autocapitalize="characters" placeholder="e.g. AG001">
+    <label for="p">Password</label>
+    <input id="p" type="password" autocomplete="current-password">
+    <button class="btn" id="go">Sign in</button>
+    <div class="err" id="e1"></div>
+  </section>
+
+  <section id="s-intro" class="card hide">
+    <h1>Ready?</h1>
+    <p id="who"></p>
+    <ul class="rules">
+      <li><b id="qn">40</b> questions: multiple choice and true / false, shuffled for you.</li>
+      <li>You have <b id="tl">30</b> minutes. The timer starts when you press Start.</li>
+      <li>You can go back and change answers before you submit.</li>
+      <li>One attempt only. If you close the page, sign in again to continue.</li>
+    </ul>
+    <button class="btn" id="start">Start</button>
+    <div class="err" id="e2"></div>
+  </section>
+
+  <section id="s-quiz" class="hide">
+    <div class="card" style="margin-top:12px">
+      <div class="meta"><span id="pos"></span><span id="ansd"></span></div>
+      <div class="bar"><i id="pb"></i></div>
+      <div style="margin-top:16px"><span class="chip" id="cat"></span></div>
+      <div class="q" id="qt"></div>
+      <div id="opts"></div>
+      <div class="nav">
+        <button class="btn ghost" id="prev">Back</button>
+        <button class="btn" id="next">Next</button>
+      </div>
+      <div class="dots" id="dots"></div>
+    </div>
+  </section>
+
+  <section id="s-done" class="hide">
+    <div class="card" style="text-align:center">
+      <p style="margin:0">Your score</p>
+      <div class="score" id="sc"></div>
+      <p id="sc2"></p>
+    </div>
+    <div class="card" id="catbox"><h2>By topic</h2><div id="cats"></div></div>
+    <div class="card hide" id="revbox"><h2>Answers to review</h2><div id="rev"></div></div>
+    <div class="card"><h2>Leaderboard</h2><table id="lb"></table></div>
+    <button class="btn ghost" id="out">Sign out</button>
+  </section>
+  <div class="foot">Human Resources &amp; Organization (HR&amp;O)</div>
+</div>
+<script>
+const API="https://osvcpaonterfziovekhv.supabase.co/rest/v1/rpc/";
+const KEY="sb_publishable_zL7OTFr0ijDOOspjW60k5g_AwNtFyBg";
+const $=id=>document.getElementById(id);
+const show=id=>{["s-login","s-intro","s-quiz","s-done"].forEach(s=>$(s).classList.toggle("hide",s!==id));window.scrollTo(0,0)};
+async function rpc(fn,args){
+  const r=await fetch(API+fn,{method:"POST",headers:{apikey:KEY,"Content-Type":"application/json"},body:JSON.stringify(args)});
+  if(!r.ok)throw new Error("net");
+  return r.json();
+}
+let S={token:null,user:null,limit:30,att:null,qs:[],i:0,left:0,tick:null,sub:false};
+const save=()=>sessionStorage.setItem("pk",JSON.stringify({token:S.token,user:S.user,limit:S.limit,title:document.title}));
+const esc=s=>String(s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+
+$("go").onclick=login;
+$("p").addEventListener("keydown",e=>{if(e.key==="Enter")login()});
+async function login(){
+  $("e1").textContent="";$("go").disabled=true;
+  try{
+    const r=await rpc("login",{p_username:$("u").value,p_password:$("p").value});
+    if(!r.ok){$("e1").textContent=r.error;return}
+    S.token=r.token;S.user=r.username;S.limit=r.time_limit_minutes;
+    if(r.title){document.title=r.title;$("hdr").textContent=r.title}
+    save();intro();
+  }catch(e){$("e1").textContent="Connection problem. Check your internet and try again."}
+  finally{$("go").disabled=false}
+}
+async function intro(){
+  $("who").textContent="Signed in as "+S.user;$("tl").textContent=S.limit;
+  show("s-intro");
+}
+$("start").onclick=begin;
+async function begin(){
+  $("e2").textContent="";$("start").disabled=true;
+  try{
+    const r=await rpc("start_attempt",{p_token:S.token});
+    if(!r.ok){
+      if(r.error==="session"){logout();return}
+      if(r.done){await finish(null);return}
+      $("e2").textContent=r.error;return}
+    S.att=r.attempt;S.qs=r.questions;S.left=r.seconds_left;S.i=0;S.sub=false;
+    const firstOpen=S.qs.findIndex(q=>q.chosen==null);S.i=firstOpen<0?0:firstOpen;
+    $("qn").textContent=S.qs.length;
+    show("s-quiz");render();startTimer();
+  }catch(e){$("e2").textContent="Connection problem. Try again."}
+  finally{$("start").disabled=false}
+}
+function startTimer(){
+  const t=$("timer");t.style.display="inline-block";clearInterval(S.tick);
+  const end=Date.now()+S.left*1000;
+  const f=()=>{S.left=Math.max(0,Math.round((end-Date.now())/1000));
+    const m=Math.floor(S.left/60),s=S.left%60;t.textContent=String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");
+    t.classList.toggle("low",S.left<=120);
+    if(S.left<=0){clearInterval(S.tick);submit(true)}};
+  f();S.tick=setInterval(f,1000);
+}
+function render(){
+  const q=S.qs[S.i],n=S.qs.length,done=S.qs.filter(x=>x.chosen!=null).length;
+  $("pos").textContent="Question "+(S.i+1)+" of "+n;$("ansd").textContent=done+" answered";
+  $("pb").style.width=(100*(S.i+1)/n)+"%";
+  $("cat").textContent=q.category;$("qt").textContent=q.question;
+  $("opts").innerHTML="";
+  q.options.forEach(o=>{const b=document.createElement("button");b.className="opt"+(q.chosen===o.i?" sel":"");
+    b.textContent=o.t;b.onclick=()=>choose(o.i);$("opts").appendChild(b)});
+  $("prev").style.visibility=S.i===0?"hidden":"visible";
+  $("next").textContent=S.i===n-1?"Finish":"Next";
+  $("dots").innerHTML="";
+  S.qs.forEach((x,k)=>{const d=document.createElement("button");d.textContent=k+1;
+    d.className=(x.chosen!=null?"ans ":"")+(k===S.i?"cur":"");d.onclick=()=>{S.i=k;render()};$("dots").appendChild(d)});
+}
+async function choose(i){
+  const q=S.qs[S.i];q.chosen=i;render();
+  try{await rpc("save_answer",{p_token:S.token,p_attempt:S.att,p_pos:q.pos,p_chosen:i})}catch(e){}
+}
+$("prev").onclick=()=>{if(S.i>0){S.i--;render()}};
+$("next").onclick=()=>{
+  if(S.i<S.qs.length-1){S.i++;render();return}
+  const un=S.qs.filter(x=>x.chosen==null).length;
+  if(un&&!confirm(un+" question(s) not answered. Submit anyway?"))return;
+  if(!un&&!confirm("Submit your answers? You cannot change them afterwards."))return;
+  submit(false);
+};
+async function submit(auto){
+  if(S.sub)return;S.sub=true;clearInterval(S.tick);
+  // make sure every chosen answer is stored before grading
+  await Promise.all(S.qs.filter(q=>q.chosen!=null).map(q=>rpc("save_answer",{p_token:S.token,p_attempt:S.att,p_pos:q.pos,p_chosen:q.chosen}).catch(()=>0)));
+  try{const r=await rpc("submit_attempt",{p_token:S.token,p_attempt:S.att});await finish(r,auto)}
+  catch(e){S.sub=false;alert("Could not submit. Check your connection and press Finish again.");startTimer()}
+}
+async function finish(r,auto){
+  $("timer").style.display="none";
+  show("s-done");
+  if(r&&r.ok){
+    $("sc").textContent=r.score+" / "+r.total;
+    $("sc2").textContent=Math.round(100*r.score/r.total)+"%  ·  Rank "+r.rank+" of "+r.participants+(auto?"  ·  time was up":"");
+    const c=r.details||{};$("cats").innerHTML="";
+    Object.keys(c).sort().forEach(k=>{const v=c[k],p=Math.round(100*v.correct/v.total);
+      const d=document.createElement("div");d.className="cat";
+      d.innerHTML="<span>"+esc(k)+"</span><b>"+v.correct+"/"+v.total+"</b><div class='bar'><i style='width:"+p+"%'></i></div>";$("cats").appendChild(d)});
+    $("catbox").classList.remove("hide");
+    if(r.review&&r.review.length){$("revbox").classList.remove("hide");
+      $("rev").innerHTML=r.review.map(x=>"<div class='rev'><b>"+esc(x.question)+"</b>Your answer: "+esc(x.your??"(none)")+"<br>Correct: "+esc(x.correct)+"</div>").join("")}
+  }else{
+    $("sc").textContent="Done";$("sc2").textContent="You have already completed the questionnaire.";
+    $("catbox").classList.add("hide");
+  }
+  sessionStorage.setItem("done","1");
+  try{
+    const l=await rpc("leaderboard",{p_token:S.token});
+    const rows=l.top.map(x=>"<tr class='"+(x.username===S.user?"me":"")+"'><td class='rk'>"+x.rk+"</td><td>"+esc(x.username)+"</td><td>"+x.score+"/"+x.total+"</td><td>"+x.pct+"%</td></tr>").join("");
+    let me="";
+    if(l.me&&!l.top.some(x=>x.username===S.user))me="<tr class='me'><td class='rk'>"+l.me.rk+"</td><td>"+esc(l.me.username)+"</td><td>"+l.me.score+"/"+l.me.total+"</td><td>"+l.me.pct+"%</td></tr>";
+    $("lb").innerHTML="<tr><th>#</th><th>Agent</th><th>Score</th><th>%</th></tr>"+(rows||"<tr><td colspan=4>No results yet</td></tr>")+me;
+  }catch(e){}
+}
+function logout(){sessionStorage.clear();clearInterval(S.tick);location.reload()}
+$("out").onclick=logout;
+// resume after refresh
+(async()=>{
+  const k=JSON.parse(sessionStorage.getItem("pk")||"null");
+  if(!k)return;
+  S.token=k.token;S.user=k.user;S.limit=k.limit;
+  if(k.title){document.title=k.title;$("hdr").textContent=k.title}
+  if(sessionStorage.getItem("done")){await finish(null);return}
+  await intro();await begin();
+})();
+</script>
+</body>
+</html>
